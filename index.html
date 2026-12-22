@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fairmone – Interactive Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-600 text-white text-2xl font-bold mb-4">FM</div>
+        <h1 class="text-2xl font-bold text-slate-800">Fairmone Demo</h1>
+        <p class="text-slate-500 text-sm mt-1">An interactive banking interface prototype</p>
+      </div>
+      <div class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 mb-5">
+        <strong>DEMO ONLY.</strong> This is not a real bank. Do not enter real personal, account, card, or password information. All activity is simulated in this browser; no money or cryptocurrency is moved.
+      </div>
+      <div class="space-y-4">
+        <button id="demo-start" type="button" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition">
+          Open the demo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="app" class="hidden min-h-screen">
+    <nav class="bg-blue-900 text-white shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-white text-blue-900 flex items-center justify-center font-bold">FM</div>
+            <span class="font-bold text-base sm:text-xl tracking-tight">Fairmone Demo</span>
+          </div>
+          <div class="flex items-center gap-2 sm:gap-4">
+            <span id="user-greeting" class="hidden md:inline text-sm text-blue-100"></span>
+            <span class="whitespace-nowrap text-[9px] sm:text-xs font-bold tracking-wide bg-amber-400 text-amber-950 px-1.5 sm:px-2 py-1 rounded">SIMULATION ONLY</span>
+            <button id="logout-btn" class="whitespace-nowrap text-xs sm:text-sm bg-blue-800 hover:bg-blue-700 px-2 sm:px-3 py-1.5 rounded-lg transition">Reset demo</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      
+      <div class="mb-6 rounded-xl bg-amber-50 border border-amber-300 p-4 text-sm text-amber-900" role="status">
+        <strong>DEMO ONLY — NOT A FINANCIAL SERVICE.</strong> Use fictional details only. Buttons update sample data in this browser and never send a payment.
+      </div>
+
+      
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-600">
+          <p class="text-sm text-slate-500 font-medium">Available Balance (NGN)</p>
+          <p id="balance" class="text-3xl font-bold text-slate-800 mt-1">₦0.00</p>
+          <p class="text-xs text-slate-400 mt-2">Account: <span id="account-number">—</span></p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-orange-500">
+          <p class="text-sm text-slate-500 font-medium">Bitcoin Balance</p>
+          <p id="btc-balance" class="text-2xl font-bold text-orange-600 mt-1">0.00000000 BTC</p>
+          <p class="text-xs text-slate-400 mt-2">Sample balance only</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-emerald-500">
+          <p class="text-sm text-slate-500 font-medium">This Month Income</p>
+          <p id="income" class="text-3xl font-bold text-emerald-600 mt-1">₦0.00</p>
+        </div>
+        <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-rose-500">
+          <p class="text-sm text-slate-500 font-medium">This Month Spending</p>
+          <p id="spending" class="text-3xl font-bold text-rose-600 mt-1">₦0.00</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 space-y-6">
+          
+          <div class="bg-white rounded-xl shadow-md p-6">
+            <h2 class="text-lg font-semibold mb-4">Quick Actions</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <button onclick="showDeposit()" class="flex flex-col items-center gap-2 p-4 rounded-lg bg-emerald-50 hover:bg-emerald-100 transition">
+                <span class="text-2xl">↓</span>
+                <span class="text-sm font-medium">Add demo funds</span>
+              </button>
+              <button onclick="showTransfer()" class="flex flex-col items-center gap-2 p-4 rounded-lg bg-blue-50 hover:bg-blue-100 transition">
+                <span class="text-2xl">↗</span>
+                <span class="text-sm font-medium">Simulate transfer</span>
+              </button>
+              <button onclick="showPayBills()" class="flex flex-col items-center gap-2 p-4 rounded-lg bg-teal-50 hover:bg-teal-100 transition">
+                <span class="text-2xl">📄</span>
+                <span class="text-sm font-medium">Simulate bill</span>
+              </button>
+              <button onclick="showBitcoin()" class="flex flex-col items-center gap-2 p-4 rounded-lg bg-orange-50 hover:bg-orange-100 transition">
+                <span class="text-2xl">₿</span>
+                <span class="text-sm font-medium">BTC sample</span>
+              </button>
+              <button onclick="loadTransactions()" class="flex flex-col items-center gap-2 p-4 rounded-lg bg-violet-50 hover:bg-violet-100 transition">
+                <span class="text-2xl">📋</span>
+                <span class="text-sm font-medium">History</span>
+              </button>
+              <button onclick="toggleAI()" class="flex flex-col items-center gap-2 p-4 rounded-lg bg-amber-50 hover:bg-amber-100 transition">
+                <span class="text-2xl">🤖</span>
+                <span class="text-sm font-medium">Demo help</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="deposit-panel" class="hidden bg-white rounded-xl shadow-md p-6">
+            <h2 class="text-lg font-semibold mb-2">Add Demo Funds</h2>
+            <p class="text-sm text-slate-500 mb-4">
+              This only changes the sample balance on this page. No deposit is made and no payment details are requested.
+            </p>
+            <form id="deposit-form" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium mb-1">Sample amount (USD)</label>
+                <input type="number" id="deposit-amount" min="100" step="0.01" value="4000" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required />
+              </div>
+              <div class="flex gap-3">
+                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-lg font-medium">Add sample funds</button>
+                <button type="button" onclick="hideAllPanels()" class="bg-slate-200 hover:bg-slate-300 px-6 py-2 rounded-lg">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="transfer-panel" class="hidden bg-white rounded-xl shadow-md p-6">
+            <h2 class="text-lg font-semibold mb-2">Simulate a Transfer</h2>
+            <p class="text-sm text-slate-500 mb-4">Fictional details only. This will not send money.</p>
+            <div id="transfer-lock-msg" class="hidden mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg text-sm text-rose-800"></div>
+            <form id="transfer-form" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium mb-1">Demo recipient name (fictional)</label>
+                <input type="text" id="to-account" placeholder="Example: Alex Demo" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">Amount (₦)</label>
+                <input type="number" id="amount" min="100" step="0.01" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" required />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-1">Narration</label>
+                <input type="text" id="narration" placeholder="Optional note" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div class="flex gap-3">
+                <button type="submit" id="transfer-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium">Simulate transfer</button>
+                <button type="button" onclick="hideAllPanels()" class="bg-slate-200 hover:bg-slate-300 px-6 py-2 rounded-lg">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="btc-panel" class="hidden bg-white rounded-xl shadow-md p-6">
+            <h2 class="text-lg font-semibold mb-2">Bitcoin Balance Demo</h2>
+            <p class="text-sm text-slate-500 mb-4">
+              No cryptocurrency wallet is connected. Nothing can be sent or received here.
+            </p>
+            <div class="bg-slate-50 rounded-lg p-4 mb-4">
+              <p class="text-xs text-slate-500 mb-1">Wallet status</p>
+              <p id="btc-address" class="font-mono text-sm break-all text-slate-800">No wallet connected — demo only</p>
+            </div>
+            <p class="text-sm mb-2">Current BTC balance: <strong id="btc-balance-panel">0.00000000</strong> BTC</p>
+            <div class="border-t pt-4 mt-4">
+              <p class="text-sm font-medium mb-2">Simulate a sample balance change (demo only)</p>
+              <form id="btc-receive-form" class="flex flex-wrap gap-3 items-end">
+                <div>
+                  <label class="block text-xs text-slate-500 mb-1">Sample amount (BTC)</label>
+                  <input type="number" id="btc-amount" min="0.0001" step="0.0001" value="0.01" class="w-40 px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-orange-500" />
+                </div>
+                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium">Simulate change</button>
+              </form>
+            </div>
+            <button type="button" onclick="hideAllPanels()" class="mt-4 text-sm text-slate-500 hover:underline">Close</button>
+          </div>
+
+          
+          <div id="bills-panel" class="hidden bg-white rounded-xl shadow-md p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-lg font-semibold">Simulate a Bill</h2>
+              <button type="button" onclick="hideAllPanels()" class="text-slate-400 hover:text-slate-600 text-sm">Close</button>
+            </div>
+            <div id="bills-lock-msg" class="hidden mb-4 p-3 bg-rose-50 border border-rose-200 rounded-lg text-sm text-rose-800"></div>
+
+            <div id="bills-step-1">
+              <p class="text-sm text-slate-500 mb-3">Select a category</p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-2">
+                <button type="button" onclick="selectBillerCategory('utility')" class="biller-cat p-4 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition text-left">
+                  <span class="text-2xl">⚡</span>
+                  <p class="font-medium text-sm mt-1">Utilities</p>
+                  <p class="text-xs text-slate-400">Power, water, gas</p>
+                </button>
+                <button type="button" onclick="selectBillerCategory('telecom')" class="biller-cat p-4 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition text-left">
+                  <span class="text-2xl">📱</span>
+                  <p class="font-medium text-sm mt-1">Telecom</p>
+                  <p class="text-xs text-slate-400">Airtime, data, internet</p>
+                </button>
+                <button type="button" onclick="selectBillerCategory('tv')" class="biller-cat p-4 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition text-left">
+                  <span class="text-2xl">📺</span>
+                  <p class="font-medium text-sm mt-1">TV & Cable</p>
+                  <p class="text-xs text-slate-400">DSTV, GOtv, Startimes</p>
+                </button>
+                <button type="button" onclick="selectBillerCategory('education')" class="biller-cat p-4 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition text-left">
+                  <span class="text-2xl">🎓</span>
+                  <p class="font-medium text-sm mt-1">Education</p>
+                  <p class="text-xs text-slate-400">School & exam fees</p>
+                </button>
+                <button type="button" onclick="selectBillerCategory('government')" class="biller-cat p-4 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition text-left">
+                  <span class="text-2xl">🏛️</span>
+                  <p class="font-medium text-sm mt-1">Government</p>
+                  <p class="text-xs text-slate-400">Taxes, levies</p>
+                </button>
+                <button type="button" onclick="selectBillerCategory('other')" class="biller-cat p-4 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition text-left">
+                  <span class="text-2xl">📄</span>
+                  <p class="font-medium text-sm mt-1">Other</p>
+                  <p class="text-xs text-slate-400">Custom biller</p>
+                </button>
+              </div>
+            </div>
+
+            <div id="bills-step-2" class="hidden">
+              <button type="button" onclick="billsBackToCategories()" class="text-sm text-teal-600 hover:underline mb-3">← Change category</button>
+              <form id="bills-form" class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium mb-1">Biller</label>
+                  <select id="biller" class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-teal-500 outline-none bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1" id="bill-ref-label">Fictional demo reference</label>
+                  <input type="text" id="bill-ref" placeholder="Optional fictional label only" class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-teal-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1">Amount (₦)</label>
+                  <input type="number" id="bill-amount" min="50" step="0.01" placeholder="0.00" class="w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-teal-500 outline-none" required />
+                </div>
+                <div class="bg-slate-50 rounded-lg p-3 text-sm text-slate-600">
+                  <p>Paying from: <strong id="bill-from-account">—</strong></p>
+                  <p class="mt-1">Available: <strong id="bill-available">—</strong></p>
+                </div>
+                <div class="flex gap-3">
+                  <button type="submit" id="bills-btn" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white py-2.5 rounded-lg font-medium">Simulate payment</button>
+                  <button type="button" onclick="hideAllPanels()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 rounded-lg">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-md p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-lg font-semibold">Sample Activity</h2>
+              <button onclick="loadTransactions()" class="text-sm text-blue-600 hover:underline">Refresh</button>
+            </div>
+            <div id="transactions" class="space-y-3">
+              <p class="text-slate-400 text-sm">Loading…</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-white rounded-xl shadow-md p-6">
+            <h2 class="text-lg font-semibold mb-4">Spending Overview</h2>
+            <canvas id="spendChart" height="200"></canvas>
+            <p id="chart-fallback" class="hidden text-sm text-slate-500">The sample chart is unavailable offline.</p>
+          </div>
+          <div id="ai-panel" class="bg-white rounded-xl shadow-md p-6 flex flex-col h-96">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-xl">🤖</span>
+              <h2 class="text-lg font-semibold">Offline Demo Helper</h2>
+            </div>
+            <div id="chat-messages" class="flex-1 overflow-y-auto space-y-3 mb-3 text-sm">
+              <div class="bg-blue-50 rounded-lg p-3">
+                <p class="font-medium text-blue-800">Demo helper</p>
+                <p>This offline helper can explain the sample dashboard. It is not a real banking assistant.</p>
+              </div>
+            </div>
+            <form id="chat-form" class="flex gap-2">
+              <input type="text" id="chat-input" placeholder="Ask about this demo only" class="flex-1 min-w-0 px-3 py-2 border rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500" />
+              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
